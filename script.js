@@ -4608,14 +4608,30 @@ function millionaireTogglePlayQuestion(key, checked) {
     const set = new Set(MILLIONAIRE_STATE.playSelectedQuestionKeys || []);
     checked ? set.add(key) : set.delete(key);
     MILLIONAIRE_STATE.playSelectedQuestionKeys = [...set];
-    refreshMillionaire();
+    millionaireSyncPlayQuestionPicker();
 }
 
 function millionaireSelectAllPlayQuestions(checked) {
     const items = millionaireEnsurePlaySelection();
     MILLIONAIRE_STATE.playSelectedQuestionKeys = checked
         ? items.map((x,i)=>millionairePlayQuestionKey(x,i)) : [];
-    refreshMillionaire();
+    millionaireSyncPlayQuestionPicker();
+}
+
+// Chỉ đồng bộ checkbox và bộ đếm, không dựng lại bảng: giữ scroll và focus.
+function millionaireSyncPlayQuestionPicker() {
+    saveMillionaireStateToStorage();
+    if (APP_STATE.currentPage !== 'millionaire') return;
+    const picker = document.querySelector('#pageContainer .millionaire-play-picker');
+    if (!picker) return;
+    const selected = new Set(MILLIONAIRE_STATE.playSelectedQuestionKeys || []);
+    const boxes = picker.querySelectorAll('input[data-play-question-key]');
+    for (const box of boxes) {
+        const checked = selected.has(decodeURIComponent(box.dataset.playQuestionKey));
+        if (box.checked !== checked) box.checked = checked;
+    }
+    const count = picker.querySelector('[data-play-selected-count]');
+    if (count) count.textContent = `Đã chọn ${selected.size}/${boxes.length} câu`;
 }
 
 function renderMillionairePlayQuestionPicker() {
@@ -4627,7 +4643,7 @@ function renderMillionairePlayQuestionPicker() {
         const canEdit = (MILLIONAIRE_STATE.questionSource === 'custom') && millionaireCanManageQuestion(item);
         const img = String(item.imageUrl || item.image_url || '').trim();
         return `<tr>
-            <td><input type="checkbox" ${selected.has(key)?'checked':''} onchange="millionaireTogglePlayQuestionEncoded('${encodeURIComponent(key)}',this.checked)"></td>
+            <td><input type="checkbox" ${selected.has(key)?'checked':''} data-play-question-key="${escapeHtml(encodeURIComponent(key))}" onchange="millionaireTogglePlayQuestionEncoded(this.dataset.playQuestionKey,this.checked)"></td>
             <td>${index+1}</td>
             <td class="millionaire-play-qtext">${escapeHtml(item.q || '')}</td>
             <td>${escapeHtml(item.difficulty==='easy'?'Dễ':item.difficulty==='medium'?'Trung bình':'Khó')}</td>
@@ -4639,7 +4655,7 @@ function renderMillionairePlayQuestionPicker() {
     return `<div class="millionaire-play-picker" style="margin-top:16px;border:1px solid var(--border-color,#334155);border-radius:14px;padding:14px;">
         <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
             <div><strong><i class="fas fa-list-check"></i> Chọn câu đưa vào lượt chơi</strong><div style="font-size:12px;opacity:.75;margin-top:3px;">Chỉ các câu được đánh dấu mới được sử dụng. Tối đa 15 câu mỗi ván.</div></div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><strong>Đã chọn ${selected.size}/${items.length} câu</strong><button type="button" class="btn" onclick="millionaireSelectAllPlayQuestions(true)">Chọn tất cả</button><button type="button" class="btn" onclick="millionaireSelectAllPlayQuestions(false)">Bỏ chọn</button></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><strong data-play-selected-count aria-live="polite">Đã chọn ${selected.size}/${items.length} câu</strong><button type="button" class="btn" onclick="millionaireSelectAllPlayQuestions(true)">Chọn tất cả</button><button type="button" class="btn" onclick="millionaireSelectAllPlayQuestions(false)">Bỏ chọn</button></div>
         </div>
         <style>
             .millionaire-play-picker .millionaire-play-table-wrap{max-height:390px;overflow-y:auto;overflow-x:hidden;border-radius:10px;width:100%;}
