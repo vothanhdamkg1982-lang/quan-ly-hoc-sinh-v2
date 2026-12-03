@@ -4662,7 +4662,7 @@ function renderMillionairePlayQuestionPicker() {
             .millionaire-play-picker .millionaire-play-table{width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse;}
             .millionaire-play-picker .millionaire-play-table th,
             .millionaire-play-picker .millionaire-play-table td{box-sizing:border-box;white-space:normal!important;overflow-wrap:anywhere;word-break:break-word;vertical-align:middle;padding:9px 7px!important;line-height:1.35;}
-            .millionaire-play-picker .millionaire-play-table th{text-align:center;}
+            .millionaire-play-picker .millionaire-play-table th{text-align:center;top:0;}
             .millionaire-play-picker .millionaire-play-table td:nth-child(1),
             .millionaire-play-picker .millionaire-play-table td:nth-child(2),
             .millionaire-play-picker .millionaire-play-table td:nth-child(4),
